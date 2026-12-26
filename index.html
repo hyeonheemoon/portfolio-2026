@@ -151,6 +151,10 @@ body:has(.sheet.on) .nav{opacity:0;pointer-events:none}
 .sheet .snext:hover span{opacity:.5}
 @media (max-width:820px){.sheet .smeta{grid-template-columns:1fr 1fr}.sheet .ssec h3,.sheet .ssec p{grid-column:1/13}}
 /* 상세페이지 그리드 */
+.sheet .simgs .mv{position:relative;background:#f6f6f6}
+.sheet .simgs .mv picture{position:absolute}
+.sheet .simgs .mv picture img{width:100%;height:100%;object-fit:cover;background:none}
+.sheet .simgs .mv>img{position:relative;background:none}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:clamp(28px,3vw,48px) var(--pad)}
 .dcard b{display:block;margin-top:14px;font-size:18px;letter-spacing:-.03em}
 .dcard span{font-size:14px;color:var(--mute)}
@@ -701,6 +705,10 @@ Object.entries(NIMG).forEach(([k,n])=>DETAIL[k].imgs=Array.from({length:n},(_,i)
 const WORKS=[
   {id:'kms',cat:'web',title:'KMS 대한민국산지직송',sub:'기업 홈페이지',n:6,meta:[['Platform','Web (PC)'],['Pages','홈, 기업소개, 비즈니스, 파트너스, KMS소식, 문의하기']],intro:'산지에서 식탁까지, 믿고 연결되는 유통 파트너의 얼굴.'},
   {id:'hamkkefarm',cat:'web',title:'함께팜',sub:'브랜드 페이지',n:3,meta:[['Platform','Web (PC)'],['Pages','브랜드 메인, 입점, 함께파트너스']],intro:'생산자와 소비자를 함께 키우는 브랜드의 첫 화면.'},
+  {id:'pr-sticker',cat:'detail',title:'네임스티커',sub:'피알프로모션 상세페이지 리디자인',n:10,png:[2,4,6,7,9],meta:[['Type','상세페이지 리디자인'],['Category','인쇄 · 스티커']],intro:'핑크 하나로 오픈 이벤트부터 제품 비교, 서체 고르기, 주문 방법까지 이어지는 리디자인.'},
+  {id:'pr-banner',cat:'detail',title:'현수막',sub:'피알프로모션 상세페이지 리디자인',n:4,meta:[['Type','상세페이지 리디자인'],['Category','인쇄 · 현수막']],intro:'파란색 하나로 당일제작부터 6가지 이유, 사이즈와 후가공 고르기, 주문 안내까지 차례로 이어집니다.'},
+  {id:'pr-flyer',cat:'detail',title:'전단지',sub:'피알프로모션 상세페이지',n:2,meta:[['Type','상세페이지'],['Category','인쇄 · 전단지']],intro:'선명한 인쇄 품질과 용지, 사이즈 차이를 파란색 하나로 또렷하게 설명합니다.'},
+  {id:'pr-card',cat:'detail',title:'명함',sub:'피알프로모션 상세페이지',n:2,meta:[['Type','상세페이지'],['Category','인쇄 · 명함']],intro:'셀프 디자인, 디자인 의뢰, 기존 명함 제작까지 주문 방식별로 길을 나눈 상세페이지.'},
   {id:'oyster',cat:'detail',title:'서원수산 통영 생굴',sub:'수산물 상세페이지',n:2,meta:[['Type','상세페이지'],['Category','수산물 · 식품']],intro:'바다의 풍미를, 당일 작업한 신선함으로 한 장에.'},
   {id:'nerive',cat:'detail',title:'NÉRIVE PDRN 핑크 베일 앰플',sub:'가상 브랜드 화장품 상세페이지',n:3,meta:[['Type','상세페이지 (가상 브랜드)'],['Category','스킨케어']],intro:'핑크빛 수분 한 겹을 사진처럼 읽히게 만든 상세페이지.'},
   {id:'tomat',cat:'detail',title:'TOMAT! Juicy Blur Tint',sub:'AI 제작 · 가상 브랜드 립 제품 상세페이지',n:0,embed:'https://hyeonheemoon.github.io/tomat-detail-page/',maxw:760,meta:[['Type','상세페이지 (가상 브랜드)'],['Category','립 메이크업'],['Made with','AI 이미지 · AI 영상']],links:[['라이브 페이지','https://hyeonheemoon.github.io/tomat-detail-page/']],intro:'토마토처럼 싱그러운 레드를 한 방울로. 이미지와 영상까지 모두 AI로 만든 상세페이지입니다.'},
@@ -711,7 +719,7 @@ const appPanel=document.getElementById('w-app'),dgrid=document.getElementById('d
 WORKS.forEach(w=>{
   const dir=`images/works/${w.id}/`;
   DETAIL[w.id]={maxw:w.maxw,embed:w.embed,kind:CAT[w.cat],title:w.title,sub:w.sub,hero:dir+'thumb.jpg',meta:w.meta||[],links:w.links||[],intro:w.intro||'',secs:w.secs||[],
-    imgs:Array.from({length:w.n||0},(_,i)=>`${dir}${String(i+1).padStart(2,'0')}.jpg`),tall:w.cat==='detail'||w.cat==='web',grid:!!w.grid};
+    imgs:Array.from({length:w.n||0},(_,i)=>`${dir}${String(i+1).padStart(2,'0')}.${(w.png||[]).includes(i+1)?'png':'jpg'}`),tall:w.cat==='detail'||w.cat==='web',grid:!!w.grid};
   if(w.cat==='app'||w.cat==='web'){
     (w.cat==='app'?appPanel:webPanel).insertAdjacentHTML('beforeend',`<article class="pj"><a class="pic rv" href="#${w.id}" data-open="${w.id}"><img src="${dir}thumb.jpg" alt="${w.title}" loading="lazy"></a>
       <div class="info rv" style="--i:1"><h3>${w.title}</h3><p class="d">${w.sub}</p><dl>${(w.meta||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
@@ -858,6 +866,15 @@ const AUTO=[
 const ORDER={ 'Web Design':['lumiere','melon','shinhan','yahang',...WORKS.filter(w=>w.cat==='web').map(w=>w.id)], 'App':['paws',...WORKS.filter(w=>w.cat==='app').map(w=>w.id)], 'Detail page':WORKS.filter(w=>w.cat==='detail').map(w=>w.id), 'AI Works':AIP.map(a=>a.id),'Automation':AUTO.map(a=>a.id),'Branding':['seowon','theodd','chappy','neetweet','pawsbread','pawsplanet','cake'] };
 DETAIL.paws.kind='App';
 const sheet=document.getElementById('sheet'),sin=document.getElementById('sin');let sheetFrom=null;
+/* 움직이는 사진이 있는 장은 뚫린 자리 뒤에 사진을 깝니다. [장 높이(너비 860 기준), [파일, 왼쪽, 위, 너비, 높이]] */
+const MOVEDIR='images/works/pr-sticker/';
+const MOVES={'02':[773,['tumbler',40,193,382,364],['small',438,193,382,364]],'04':[998,['mug',438,432,380,400]],'06':[1236,['p1',40,356,780,560]],'07':[726,['p3',438,100,382,330]],'09':[961,['stick',438,406,382,264]]};
+function shot(s,title){
+  const img=`<img src="${s}" alt="${title} 상세" loading="lazy">`,m=s.startsWith(MOVEDIR)&&s.endsWith('.png')&&MOVES[s.slice(MOVEDIR.length,-4)];
+  if(!m)return img;
+  const [h,...list]=m,pct=(n,of)=>(n/of*100).toFixed(3)+'%';
+  return `<div class="mv" style="aspect-ratio:860/${h}">${list.map(([f,x,y,a,b])=>`<picture style="left:${pct(x,860)};top:${pct(y,h)};width:${pct(a,860)};height:${pct(b,h)}"><source media="(prefers-reduced-motion:reduce)" srcset="${MOVEDIR}move/${f}.jpg"><img src="${MOVEDIR}move/${f}.webp" alt="" loading="lazy"></picture>`).join('')}${img}</div>`;
+}
 function renderDetail(k){
   const d=DETAIL[k];if(!d)return;
   const list=ORDER[d.kind],nk=list[(list.indexOf(k)+1)%list.length];
@@ -869,7 +886,7 @@ function renderDetail(k){
    ${d.secs.map(([h,p])=>`<div class="ssec"><h3>${h}</h3><p>${p}</p></div>`).join('')}
    ${d.flowAfter?'':d.flow||''}
    ${d.embed?`<div class="sembed"${d.maxw?` style="max-width:${d.maxw}px"`:''}><iframe src="${d.embed}" title="${d.title}" scrolling="no" loading="lazy" allow="autoplay"></iframe></div>`:''}
-   ${d.imgs.length?`<div class="simgs${d.grid?' phones':''}${d.posters?' posters':''}"${d.maxw?` style="max-width:${d.maxw}px"`:''}>${d.imgs.map(s=>`<img src="${s}" alt="${d.title} 상세" loading="lazy">`).join('')}</div>`:''}
+   ${d.imgs.length?`<div class="simgs${d.grid?' phones':''}${d.posters?' posters':''}"${d.maxw?` style="max-width:${d.maxw}px"`:''}>${d.imgs.map(s=>shot(s,d.title)).join('')}</div>`:''}
    ${d.flowAfter?d.flow||'':''}
    ${nk===k?'':`<a class="snext" href="#${nk}" data-open="${nk}"><small>Next</small><span>${DETAIL[nk].title}</span></a>`}`;
   sheet.scrollTop=0;fitEmbed();
